@@ -1,0 +1,54 @@
+# Игнорируем временные и сгенерированные файлы Visual Studio
+*.ncb
+*.suo
+*.sdf
+*.cache
+*.opendb
+*.pdb
+*.psess
+*.vsp
+*.vsps
+*.vssscc
+*.vssscc
+*.vsix
+*.vsixmanifest
+
+# Папки, которые часто создаются в процессе работы
+.vs/
+
+# Пользовательские настройки (файлы решений, проектов)
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+
+# Результаты сборки
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]eleases/
+[Rr]eleasesPublic/
+[Oo]utput/
+[Ll]og/
+[Ll]ogs/
+
+# Объекты и пакеты
+bin/
+obj/
+packages/
+*.nupkg
+*.snupkg
+*.nuspec
+*.nuget/
+project.lock.json
+project.fragment.lock.json
+*.csproj.user
+
+
+node_modules/
+dist/
+build/
+*.log
+.env
+coverage/
+.vscode/
+.DS_Store
