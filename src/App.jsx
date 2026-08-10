@@ -2,20 +2,27 @@ import { Component, ReactNode, StrictMode } from "react";
 import "./App.css";
 import Button from '@mui/material/Button';
 import zim from "zimjs";
-
+import * as THREE from "three" 
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
+import { Three } from "@zimjs/three"
 class ZimFrame extends Component {
     frame = undefined;
     selectedCell = undefined;
-
+    time = 0;
     createChessBoard = () => {
         const zim = window.zim;
         const stage = this.frame.stage;
         const boardSize = 8;
         const tileSize = 60;
         const offset = 25;
-   
+               const panel = new zim.TextureActive({
+                width: 1024,
+                height: 1024,
+                color: purple,
+                corner: 0,
+            }).addTo(stage);
         this.DrawBoardContainer = () => {
-            const boardContainer = new zim.Container().addTo(stage).center();
+            const boardContainer = new zim.Container().addTo(panel).center();
 
 
             const lightSquare = "#eeeed2";
@@ -71,8 +78,8 @@ class ZimFrame extends Component {
             }
 
 
-            const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].reverse();
-            const ranks = ['8', '7', '6', '5', '4', '3', '2', '1'].reverse();
+            const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+            const ranks = ['8', '7', '6', '5', '4', '3', '2', '1'];
 
             files.forEach((f, i) => {
                 new zim.Label(f, 20, "Arial", "#fff")
@@ -80,6 +87,7 @@ class ZimFrame extends Component {
 
                     .addTo(boardContainer);
             });
+
 
             ranks.forEach((r, i) => {
                 new zim.Label(r, 20, "Arial", "#fff")
@@ -91,59 +99,138 @@ class ZimFrame extends Component {
             stage.update();
         }
         this.DrawChessPices = () => {
-            const container = new zim.Container().addTo(stage).center();
+          const container = new zim.Container().addTo(panel).center();
 
-            const piceW = 128;
-            const piceH = 128;
+          const piceW = 128;
+          const piceH = 128;
 
-            const atlasCols = 6;
-            const frames = [];
-            for (let rows = 0; rows < 2; rows++) {      
-                for (let c = 0; c < atlasCols; c++) { 
-                    frames.push({ x: c * piceW, y: rows * piceH, w: piceW, h: piceH });
-                }
+          const atlasCols = 6;
+          const frames = [];
+          for (let rows = 0; rows < 2; rows++) {
+            for (let c = 0; c < atlasCols; c++) {
+              frames.push({
+                x: c * piceW,
+                y: rows * piceH,
+                w: piceW,
+                h: piceH,
+              });
             }
-            const atlasImage = this.frame.asset("Chess_Pieces_Sprite.svg.webp");
-            const indexMap = {
-                'wk': 0, 'wq': 1, 'wb': 2, 'wn': 3, 'wr': 4, 'wp': 5,
-                'bk': 6, 'bq': 7, 'bb': 8, 'bn': 9, 'br': 10, 'bp': 11
-            };
-            const startPosition = [
-                ['br', 'bn', 'bb', 'bq', 'bk', 'bb', 'bn', 'br' ],
-                ['bp', 'bp', 'bp', 'bp', 'bp', 'bp', 'bp', 'bp' ],
-                [null, null, null, null, null, null, null, null ],
-                [null, null, null, null, null, null, null, null ],
-                [null, null, null, null, null, null, null, null ],
-                [null, null, null, null, null, null, null, null ],
-                ['wp', 'wp', 'wp', 'wp', 'wp', 'wp', 'wp', 'wp' ],
-                ['wr', 'wn', 'wb', 'wq', 'wk', 'wb', 'wn', 'wr' ]
-            ];
+          }
+          const atlasImage = this.frame.asset("Chess_Pieces_Sprite.svg.webp");
+          const indexMap = {
+            wk: 0, wq: 1, wb: 2, wn: 3, wr: 4,  wp: 5 ,
+            bk: 6, bq: 7, bb: 8, bn: 9, br: 10, bp: 11,
+          };
+          const startPosition = [
+            ["br", "bn", "bb", "bq", "bk", "bb", "bn", "br"],
+            ["bp", "bp", "bp", "bp", "bp", "bp", "bp", "bp"],
+            [null, null, null, null, null, null, null, null],
+            [null, null, null, null, null, null, null, null],
+            [null, null, null, null, null, null, null, null],
+            [null, null, null, null, null, null, null, null],
+            ["wp", "wp", "wp", "wp", "wp", "wp", "wp", "wp"],
+            ["wr", "wn", "wb", "wq", "wk", "wb", "wn", "wr"],
+          ];
 
-            startPosition.forEach((rankArr, row) => {
-                rankArr.forEach((pieceKey, col) => {
-                    if (!pieceKey) return;
+          startPosition.forEach((rankArr, row) => {
+            rankArr.forEach((pieceKey, col) => {
+              if (!pieceKey) return;
 
-                    const frameIndex = indexMap[pieceKey];
+              const frameIndex = indexMap[pieceKey];
 
+              const piece = new zim.Sprite(atlasImage, 6, 2)
+                .sca(0.25)
 
-                 
-
-                    const piece = new zim.Sprite(atlasImage, 6,2)
-                        .sca(0.25)
-               
-                        .loc(col * tileSize + tileSize / 2, row * tileSize + tileSize / 2)
-                        //.center()
-                        .run({ frame: frameIndex })
-                        .addTo(container);
-
-  
-                });
+                .loc(
+                  col * tileSize + tileSize / 2,
+                  row * tileSize + tileSize / 2,
+                )
+                //.center()
+                .run({ frame: frameIndex })
+                .addTo(container);
             });
-        }
+          });
+        };
+        this.Draw3dRepr = () => {
 
+            const geometry = new THREE.PlaneGeometry(400, 400, 128, 128);
+                
+            const poss = geometry.attributes.position;
+            for (let i = 0; i < poss.count; i++) {
+                const x = poss.getX(i);
+                const y = poss.getY(i);
+
+               
+                poss.setZ(i, Math.sin(x * 0.05) * 20);
+            }
+            let time = 0;
+            zim.Ticker.add(() => {
+         
+                time += 0.05; 
+                
+                const pos = geometry.attributes.position;
+                
+              
+                for (let i = 0; i < pos.count; i++) {
+                    const x = pos.getX(i);
+             
+                    pos.setZ(i, Math.sin(x * 0.05 + time) * 20); 
+                }
+                
+         
+                pos.needsUpdate = true;            
+                geometry.computeVertexNormals();   
+            });
+            poss.needsUpdate = true;            
+            geometry.computeVertexNormals();   
+            geometry.computeBoundingSphere();  
+
+            const wave = new THREE.Mesh(geometry, new THREE.MeshPhongMaterial({
+                color: 0x4488ff,
+                side: THREE.DoubleSide
+            }));
+
+            // 2. Set up Three via ZIM's wrapper
+            const three = new Three({
+                width: window.innerWidth,
+                height: window.innerHeight,
+                cameraPosition: new THREE.Vector3(0, 0, 500),
+                textureActive: true, // REQUIRED for TextureActives interactivity
+            });
+
+            const renderer = three.renderer;
+            const scene = three.scene;
+            const camera = three.camera;
+            const controls = new OrbitControls(camera, renderer.domElement);
+
+            // 3. Register the TextureActive(s) with the manager
+            const textureActives = new zim.TextureActives(
+                [panel],
+                THREE,
+                three,
+                renderer,
+                scene,
+                camera,
+                controls,
+            );
+
+            // 4. Make the texture + mesh
+            const cube = new THREE.Mesh(
+                geometry,
+                new THREE.MeshBasicMaterial({
+                    map: new THREE.CanvasTexture(panel.canvas),
+                }),
+            );
+            scene.add(cube);
+            textureActives.addMesh(cube); // raycast mapping: pointer → texture coords
+
+          
+        };
 
         this.DrawBoardContainer();
         this.DrawChessPices();
+
+        this.Draw3dRepr();
     };
 
     componentDidMount() {
